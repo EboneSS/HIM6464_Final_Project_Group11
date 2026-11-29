@@ -1,0 +1,445 @@
+1                                                          The SAS System                            19:27 Sunday, November 29, 2026
+
+1          ;*';*";*/;quit;run;
+2          OPTIONS PAGENO=MIN;
+3          %LET _CLIENTTASKLABEL='Final_Project_Restored.sas';
+4          %LET _CLIENTPROCESSFLOWNAME='Standalone Not In Project';
+5          %LET _CLIENTPROJECTPATH='';
+6          %LET _CLIENTPROJECTPATHHOST='';
+7          %LET _CLIENTPROJECTNAME='';
+8          %LET _SASPROGRAMFILE='\\Client\C$\Him 6217\Final_Project_Restored.sas';
+9          %LET _SASPROGRAMFILEHOST='NET2777112';
+10         
+11         ODS _ALL_ CLOSE;
+12         OPTIONS DEV=SVG;
+13         GOPTIONS XPIXELS=0 YPIXELS=0;
+14         %macro HTML5AccessibleGraphSupported;
+15             %if %_SAS_VERCOMP_FV(9,4,4, 0,0,0) >= 0 %then ACCESSIBLE_GRAPH;
+16         %mend;
+17         FILENAME EGHTML TEMP;
+18         ODS HTML5(ID=EGHTML) FILE=EGHTML
+19             OPTIONS(BITMAP_MODE='INLINE')
+20             %HTML5AccessibleGraphSupported
+21             ENCODING='utf-8'
+22             STYLE=HtmlBlue
+23             NOGTITLE
+24             NOGFOOTNOTE
+25             GPATH=&sasworklocation
+26         ;
+NOTE: Writing HTML5(EGHTML) Body file: EGHTML
+27         
+28         /*************************************************************************/
+29         /* HIM 6464C Final Project                                               */
+30         /* Evidence-Based Quality Improvement Analytics Project                  */
+31         /*************************************************************************/
+32         
+33         /* Name(s): Justin Irizarry; add remaining team members */
+34         /* Group #: */
+35         /* GitHub URL: */
+36         /* Research Question: Association between clinic rural patient proportion and potential EHR data quality issues */
+37         
+38         /*************************************************************************/
+39         /* LIBNAME STATEMENT                                                     */
+40         /*************************************************************************/
+41         
+42         libname final "\\Client\C$\Him 6217";
+NOTE: Libref FINAL was successfully assigned as follows: 
+      Engine:        V9 
+      Physical Name: \\Client\C$\Him 6217
+43         
+44         /*************************************************************************/
+45         /* ODS HTML SETUP                                                        */
+46         /*************************************************************************/
+47         
+48         ods html path="\\Client\C$\Him 6217"
+49             gpath="\\Client\C$\Him 6217"
+50         file="Final_Project.html"
+51         style=htmlblue;
+NOTE: Writing HTML Body file: Final_Project.html
+52         
+53         ods escapechar='^';
+2                                                          The SAS System                            19:27 Sunday, November 29, 2026
+
+54         
+55         title;
+56         footnote;
+57         
+58         /*************************************************************************/
+59         /* PART 1: RESEARCH QUESTION                                             */
+60         /*************************************************************************/
+61         
+62         ods text = "^{style [fontweight=bold fontsize=14pt] Research Question}";
+63         
+64         ods text = "Are potential EHR data quality issues more likely to occur among patients attending clinics that serve higher
+64       !  proportions of rural patients?";
+65         
+66         ods text = "^{style [fontweight=bold] Null Hypothesis}";
+67         
+68         ods text = "There is no association between clinic rural patient proportion and potential EHR data quality issues.";
+69         
+70         ods text = "^{style [fontweight=bold] Alternative Hypothesis}";
+71         
+72         ods text = "Patients attending clinics serving higher proportions of rural patients have greater odds of potential EHR
+72       ! data quality issues.";
+73         
+74         ods text = "^{style [fontweight=bold fontsize=14pt] Methods}";
+75         
+76         ods text = "A cross-sectional analysis of 500 patient records across eight primary care clinics was conducted using SAS
+76       ! 9.4. The dependent variable was the presence of a potential EHR data quality issue. The primary predictor was the
+76       ! proportion of rural patients served by each clinic, scaled in 10-percentage-point increments. Descriptive statistics and
+76       ! crude and adjusted logistic regression models were used to evaluate the association. The adjusted model controlled for
+76       ! age, insurance type, and annual wellness visit completion. Statistical significance was evaluated at the 0.05 level.";
+77         
+78         /*************************************************************************/
+79         /* PART 2: ANALYSIS	                                                     */
+80         /*************************************************************************/
+81         
+82         /* Create formats */
+83         
+84         proc format;
+85             value yesno_fmt
+86             0 = "No"
+87             1 = "Yes" ;
+NOTE: Format YESNO_FMT has been output.
+88         
+89             value rural_fmt
+90             0 = "Urban"
+91             1 = "Rural";
+NOTE: Format RURAL_FMT has been output.
+92         run;
+
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.01 seconds
+      
+
+93         
+94         /* Recode variables for statistical analysis */
+95         
+96         data work.bc_analysis;
+97             set final.bc;
+3                                                          The SAS System                            19:27 Sunday, November 29, 2026
+
+98         
+99             if Rural_Urban = "Rural" then Rural_Flag = 1;
+100            else if Rural_Urban = "Urban" then Rural_Flag = 0;
+101            else Rural_Flag = .;
+102        
+103            if Potential_Data_Quality_Issue = "Yes" then Quality_Issue = 1;
+104            else if Potential_Data_Quality_Issue = "No" then Quality_Issue = 0;
+105            else Quality_Issue = .;
+106        
+107            label Rural_Flag = "Patient Rural Residence"
+108            Quality_Issue = "Potential EHR Data Quality Issue";
+109        
+110            format Rural_Flag rural_fmt.
+111            Quality_Issue yesno_fmt.;
+112        run;
+
+NOTE: There were 500 observations read from the data set FINAL.BC.
+NOTE: The data set WORK.BC_ANALYSIS has 500 observations and 24 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.22 seconds
+      cpu time            0.03 seconds
+      
+
+113        
+114        /* Calculate rural patient proportion for each clinic */
+115        
+116        proc sql;
+117            create table work.clinic_summary as
+118            select Clinic_ID,
+119            count(*) as Total_Patients,
+120            sum(Rural_Flag) as Rural_Patients,
+121            mean(Rural_Flag) as Rural_Proportion,
+122            sum(Quality_Issue) as Total_Quality_Issues,
+123            mean(Quality_Issue) as Quality_Issue_Rate
+124            from work.bc_analysis
+125            group by Clinic_ID;
+NOTE: Table WORK.CLINIC_SUMMARY created, with 8 rows and 6 columns.
+
+126        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+127        
+128        /* Merge clinic characteristics with patient records */
+129        
+130        proc sql;
+131            create table work.final_analysis as
+132            select a.*,
+133            b.Rural_Proportion,
+134            b.Rural_Proportion * 10 as Rural_Per_10
+135            from work.bc_analysis as a
+136            left join work.clinic_summary as b
+137            on a.Clinic_ID = b.Clinic_ID;
+NOTE: Table WORK.FINAL_ANALYSIS created, with 500 rows and 26 columns.
+
+138        quit;
+4                                                          The SAS System                            19:27 Sunday, November 29, 2026
+
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.01 seconds
+      
+
+139        
+140        /*************************************************************************/
+141        /* TABLE 1: DESCRIPTIVE ANALYSIS                                          */
+142        /*************************************************************************/
+143        
+144        title1 "Table 1. Study Population Characteristics";
+145        
+146        proc freq data=work.final_analysis;
+147            tables Race_Ethnicity
+148            Insurance
+149            Rural_Urban
+150            Clinic_ID
+151            Annual_Wellness_Visit
+152            No_Show_History
+153            PCP_Assigned
+154            Up_To_Date_Screening
+155            Quality_Issue / missing;
+156        run;
+
+NOTE: There were 500 observations read from the data set WORK.FINAL_ANALYSIS.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.06 seconds
+      
+
+157        
+158        proc means data=work.final_analysis n mean std median min max;
+159            var Age;
+160        run;
+
+NOTE: There were 500 observations read from the data set WORK.FINAL_ANALYSIS.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.03 seconds
+      
+
+161        
+162        title;
+163        
+164        ods text = "^{style [fontweight=bold] Interpretation of Table 1}";
+165        
+166        ods text = "The study population consisted of 500 patients between the ages of 40 and 74, with a mean age of 57.85 years.
+166      !  Approximately 34% of patients resided in rural areas, while 66% resided in urban areas. Commercial insurance was the
+166      ! most common insurance type, representing 49.2% of patients. Overall, 76.4% of patients were up to date with breast cancer
+166      !  screening, and 11% had potential EHR data quality issues identified.";
+167        /*************************************************************************/
+168        /* TABLE 2: CLINIC RURALITY AND DATA QUALITY                              */
+169        /*************************************************************************/
+170        
+171        title1 "Table 2. Rural Patient Proportion and Data Quality by Clinic";
+172        
+173        proc print data=work.clinic_summary noobs label;
+174            var Clinic_ID
+5                                                          The SAS System                            19:27 Sunday, November 29, 2026
+
+175            Total_Patients
+176            Rural_Patients
+177            Rural_Proportion
+178            Total_Quality_Issues
+179            Quality_Issue_Rate;
+180        
+181            format Rural_Proportion Quality_Issue_Rate percent8.2;
+182        
+183            label Clinic_ID = "Clinic"
+184            Total_Patients = "Total Patients"
+185            Rural_Patients = "Rural Patients"
+186            Rural_Proportion = "Rural Patient Percentage"
+187            Total_Quality_Issues = "Data Quality Issues"
+188            Quality_Issue_Rate = "Data Quality Issue Rate";
+189        run;
+
+NOTE: There were 8 observations read from the data set WORK.CLINIC_SUMMARY.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.03 seconds
+      
+
+190        
+191        /*************************************************************************/
+192        /* GRAPH 1                                                               */
+193        /*************************************************************************/
+194        
+195        title1 "Figure 1. Percentage of Rural Patients by Clinic";
+196        
+197        proc sgplot data=work.clinic_summary;
+198            vbar Clinic_ID / response=Rural_Proportion
+199            datalabel
+200            fillattrs=(color=CX4472C4);
+201        
+202            format Rural_Proportion percent8.1;
+203        
+204            xaxis label="Primary Care Clinic" ;
+205            yaxis label="Percentage of Rural Patients"
+206            min=0 max=0.5
+207            values=(0 to 0.5 by 0.1);
+208        run;
+
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           2.39 seconds
+      cpu time            0.31 seconds
+      
+NOTE: There were 8 observations read from the data set WORK.CLINIC_SUMMARY.
+
+209        
+210        /*************************************************************************/
+211        /* GRAPH 2                                                               */
+212        /*************************************************************************/
+213        
+214        title1 "Figure 2. Potential EHR Data Quality Issues by Clinic";
+215        
+216        proc sgplot data=work.clinic_summary;
+217            vbar Clinic_ID / response=Quality_Issue_Rate
+218            datalabel
+6                                                          The SAS System                            19:27 Sunday, November 29, 2026
+
+219            fillattrs=(color=CXED7D31);
+220        
+221            format Quality_Issue_Rate percent8.1;
+222        
+223            xaxis label="Primary Care Clinic" ;
+224            yaxis label="Percentage of Patients with Data Quality Issues"
+225            min=0;
+226        run;
+
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.72 seconds
+      cpu time            0.17 seconds
+      
+NOTE: There were 8 observations read from the data set WORK.CLINIC_SUMMARY.
+
+227        
+228        title;
+229        
+230        ods text = "^{style [fontweight=bold] Interpretation of Clinic-Level Findings}";
+231        
+232        ods text = "The proportion of rural patients varied across the eight primary care clinics, ranging from 26.32% to 40.63%.
+232      !  Potential EHR data quality issue rates ranged from 6.58% to 15.15%. Clinic A served the highest proportion of rural
+232      ! patients but had a relatively low data quality issue rate of 7.81%. In contrast, Clinic F had the highest data quality
+232      ! issue rate of 15.15%, despite serving a lower proportion of rural patients. These descriptive findings suggest that
+232      ! clinic rurality alone may not explain differences in EHR data quality.";
+233        
+234        /*************************************************************************/
+235        /* CRUDE LOGISTIC REGRESSION                                             */
+236        /*************************************************************************/
+237        
+238        title1 "Crude Logistic Regression" ;
+239        
+240        proc logistic data=work.final_analysis;
+241            model Quality_Issue(event="Yes") =
+242            Rural_Per_10 / clodds=wald;
+243        run;
+
+NOTE: PROC LOGISTIC is modeling the probability that Quality_Issue='Yes'.
+NOTE: Convergence criterion (GCONV=1E-8) satisfied.
+NOTE: There were 500 observations read from the data set WORK.FINAL_ANALYSIS.
+NOTE: PROCEDURE LOGISTIC used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.06 seconds
+      
+
+244        
+245        title;
+246        
+247        ods text = "^{style [fontweight=bold] Crude Logistic Regression Interpretation}";
+248        
+249        ods text = "The crude logistic regression model produced an odds ratio of 1.058 with a 95% confidence interval of 0.630
+249      ! to 1.775 and a p-value of 0.8318. For every 10-percentage-point increase in the proportion of rural patients served by a
+249      ! clinic, the estimated odds of potential EHR data quality issues increased by 5.8%. However, this association was not
+249      ! statistically significant.";
+250        
+251        /*************************************************************************/
+252        /* ADJUSTED LOGISTIC REGRESSION                                          */
+253        /*************************************************************************/
+7                                                          The SAS System                            19:27 Sunday, November 29, 2026
+
+254        
+255        title1 "Adjusted Logistic Regression" ;
+256        
+257        proc logistic data=work.final_analysis;
+258        
+259            class Insurance(ref="Commercial" )
+260            Annual_Wellness_Visit(ref="Yes" )
+261            / param=ref;
+262        
+263            model Quality_Issue(event="Yes") =
+264            Rural_Per_10
+265            Age
+266            Insurance
+267            Annual_Wellness_Visit
+268            / clodds=wald;
+269        run;
+
+NOTE: PROC LOGISTIC is modeling the probability that Quality_Issue='Yes'.
+NOTE: Convergence criterion (GCONV=1E-8) satisfied.
+NOTE: There were 500 observations read from the data set WORK.FINAL_ANALYSIS.
+NOTE: PROCEDURE LOGISTIC used (Total process time):
+      real time           0.09 seconds
+      cpu time            0.09 seconds
+      
+
+270        
+271        title;
+272        
+273        ods text = "^{style [fontweight=bold] Adjusted Logistic Regression Interpretation}" ;
+274        
+275        ods text = "After adjusting for age, insurance type, and annual wellness visit completion, the odds ratio was 1.083 with
+275      ! a 95% confidence interval of 0.641 to 1.830 and a p-value of 0.7664. Although the estimated odds increased by 8.3% per
+275      ! 10-percentage-point increase in clinic rurality, the association remained not statistically significant. Adjustment for
+275      ! these patient characteristics did not substantially change the observed association.";
+276        
+277        ods text = "^{style [fontweight=bold] Overall Statistical Conclusion}";
+278        
+279        ods text = "Based on the crude and adjusted logistic regression results, there was insufficient evidence to reject the
+279      ! null hypothesis. The analysis did not identify a statistically significant relationship between clinic rural patient
+279      ! proportion and potential EHR data quality issues. However, the analysis included only eight clinics, and the regression
+279      ! models did not account for potential clustering of patients within clinics. These limitations should be considered when
+279      ! interpreting the findings.";
+280        
+281        /*************************************************************************/
+282        /* PART 3: EHR DATA VALIDITY                                         */
+283        /*************************************************************************/
+284        
+285        ods text = "^{style [fontweight=bold fontsize=14pt] EHR Data Validity Assessment}";
+286        /* Teammate 2: Insert EHR data validity assessment here. */
+287        /*************************************************************************/
+288        /* PART 4: EXECUTIVE RECOMMENDATION                                       */
+289        /*************************************************************************/
+290        ods text = "^{style [fontweight=bold fontsize=14pt] Executive Recommendation}";
+291        /* Teammate 3: Insert summary of findings, interventions, data infrastructure, metrics, and final recommendation here. */
+292        /*************************************************************************/
+293        /* PART 5: AI EVALUATION                                                  */
+294        /*************************************************************************/
+295        ods text = "^{style [fontweight=bold fontsize=14pt] AI Evaluation}";
+8                                                          The SAS System                            19:27 Sunday, November 29, 2026
+
+296        /* Insert AI evaluation here: platform choice, strengths, omissions, verification, inaccuracies, and audience
+296      ! suitability. */
+297        /*************************************************************************/
+298        /* CLOSE ODS                                                            */
+299        /*************************************************************************/
+300        
+301        ods html close;
+302        
+303        
+304        %LET _CLIENTTASKLABEL=;
+305        %LET _CLIENTPROCESSFLOWNAME=;
+306        %LET _CLIENTPROJECTPATH=;
+307        %LET _CLIENTPROJECTPATHHOST=;
+308        %LET _CLIENTPROJECTNAME=;
+309        %LET _SASPROGRAMFILE=;
+310        %LET _SASPROGRAMFILEHOST=;
+311        
+312        ;*';*";*/;quit;run;
+313        ODS _ALL_ CLOSE;
+314        
+315        
+316        QUIT; RUN;
+317        
