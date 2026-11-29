@@ -1,0 +1,38 @@
+
+# SAS Statistical Analysis Summary
+
+## Research Question
+Are potential EHR data quality issues more likely to occur among patients attending clinics that serve higher proportions of rural patients?
+
+## Methods
+A cross-sectional analysis of 500 patient records across eight primary care clinics was conducted using SAS 9.4. Descriptive statistics and crude and adjusted logistic regression models were used. The adjusted model controlled for age, insurance type, and annual wellness visit completion.
+
+## Key Findings
+- Total patients: 500
+- Rural patients: 170 (34%)
+- Urban patients: 330 (66%)
+- Mean age: 57.85 years
+- Potential EHR data quality issues: 55 (11%)
+- Up-to-date breast cancer screening: 382 (76.4%)
+
+## Logistic Regression Results
+
+| Model | Odds Ratio | 95% CI | P-value |
+|---|---|---|---|
+| Crude | 1.058 | 0.630–1.775 | 0.8318 |
+| Adjusted | 1.083 | 0.641–1.830 | 0.7664 |
+
+Odds ratios represent a 10-percentage-point increase in the proportion of rural patients served by a clinic.
+
+## Conclusion
+Neither regression model demonstrated a statistically significant association between clinic rural patient proportion and potential EHR data quality issues. Therefore, there was insufficient evidence to reject the null hypothesis.
+
+## Limitations
+The analysis included only eight clinics, and the regression models did not account for clustering of patients within clinics. Potential data quality issues also do not necessarily represent confirmed EHR errors.
+
+## Reproducing the Analysis
+1. Download Final_Project.sas and bc.sas7bdat.
+2. Open the SAS program in SAS Enterprise Guide.
+3. Update the LIBNAME and ODS paths.
+4. Run the entire program.
+5. Review the generated HTML report, graphs, and SAS log.
