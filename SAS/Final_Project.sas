@@ -3,25 +3,31 @@
 /* Evidence-Based Quality Improvement Analytics Project                  */
 /*************************************************************************/
 
-/* Name(s): Justin Irizarry; add remaining team members */
-/* Group #: */
-/* GitHub URL: */
+/* Names: Justin Irizarry, Miralda Dorcelus, Ebone Smith */
+/* Group #: 11 */
+/* GitHub URL: https://github.com/EboneSS/HIM6464_Final_Project_Group11 */
 /* Research Question: Association between clinic rural patient proportion and potential EHR data quality issues */
 
 /*************************************************************************/
 /* LIBNAME STATEMENT                                                     */
 /*************************************************************************/
 
-libname final "\\Client\C$\Him 6217";
+/* Set these to existing folders accessible from your SAS session. */
+/* The data folder must contain bc.sas7bdat. */
+%let data_dir=\\Client\C$\Him 6217;
+%let output_dir=\\Client\C$\Him 6217;
+libname final "&data_dir";
 
 /*************************************************************************/
 /* ODS HTML SETUP                                                        */
 /*************************************************************************/
 
-ods html path="\\Client\C$\Him 6217"
-    gpath="\\Client\C$\Him 6217"
-file="Final_Project.html"
-style=htmlblue;
+/* Relative image references allow the HTML and PNGs to travel together. */
+ods html path="&output_dir" (url=none)
+    gpath="&output_dir" (url=none)
+    file="Final_Project.html"
+    style=htmlblue;
+ods graphics on;
 
 ods escapechar='^';
 
@@ -32,6 +38,8 @@ footnote;
 /* PART 1: RESEARCH QUESTION                                             */
 /*************************************************************************/
 
+ods text = "^{style [fontweight=bold fontsize=14pt] HIM 6464C Final Project - Group 11}";
+ods text = "Justin Irizarry, Miralda Dorcelus, Ebone Smith";
 ods text = "^{style [fontweight=bold fontsize=14pt] Research Question}";
 
 ods text = "Are potential EHR data quality issues more likely to occur among patients attending clinics that serve higher proportions of rural patients?";
@@ -249,24 +257,13 @@ ods text = "After adjusting for age, insurance type, and annual wellness visit c
 
 ods text = "^{style [fontweight=bold] Overall Statistical Conclusion}";
 
-ods text = "Based on the crude and adjusted logistic regression results, there was insufficient evidence to reject the null hypothesis. The analysis did not identify a statistically significant relationship between clinic rural patient proportion and potential EHR data quality issues. However, the analysis included only eight clinics, and the regression models did not account for potential clustering of patients within clinics. These limitations should be considered when interpreting the findings.";
+ods text = "Based on the crude and adjusted logistic regression results, there was insufficient evidence to reject the null hypothesis. The analysis did not identify a statistically significant relationship between clinic rural patient proportion and potential EHR data quality issues. However, the analysis included only eight clinics, and the regression models did not account for potential clustering of patients within clinics. These limitations should be considered when interpreting the findings. Both models used all 500 observations. Potential issues occurred in every clinic. These results do not establish equivalence between clinics or rule out a meaningful association; the confidence intervals are wide, and the clinic-level predictor should not be interpreted as an individual rural-residence effect.";
 
 /*************************************************************************/
-/* PART 3: EHR DATA VALIDITY                                         */
+/* COMPANION REPORTS: PARTS 3-5                                         */
 /*************************************************************************/
-
-ods text = "^{style [fontweight=bold fontsize=14pt] EHR Data Validity Assessment}";
-/* Teammate 2: Insert EHR data validity assessment here. */
-/*************************************************************************/
-/* PART 4: EXECUTIVE RECOMMENDATION                                       */
-/*************************************************************************/
-ods text = "^{style [fontweight=bold fontsize=14pt] Executive Recommendation}";
-/* Teammate 3: Insert summary of findings, interventions, data infrastructure, metrics, and final recommendation here. */
-/*************************************************************************/
-/* PART 5: AI EVALUATION                                                  */
-/*************************************************************************/
-ods text = "^{style [fontweight=bold fontsize=14pt] AI Evaluation}";
-/* Insert AI evaluation here: platform choice, strengths, omissions, verification, inaccuracies, and audience suitability. */
+ods text = "^{style [fontweight=bold fontsize=14pt] Companion Reports}";
+ods text = "Parts 3-5 are maintained separately in the repository Reports folder: EHR Data Quality.pdf, Executive Recommendation.pdf, AI Evaluation.pdf, and Executive Recommendation AI Transcript.pdf.";
 /*************************************************************************/
 /* CLOSE ODS                                                            */
 /*************************************************************************/
