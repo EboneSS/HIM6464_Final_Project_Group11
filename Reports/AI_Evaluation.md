@@ -1,0 +1,9 @@
+# Part 5: AI Evaluation
+
+The original recommendation author selected Claude over ChatGPT and Microsoft Copilot because its outputs were detailed, concise and organized for a leadership audience. The author supplied an outline, SAS output, assignment guidelines, a case study summary and iterative revisions. Claude organized the material into a memo, extracted the regression results accurately and treated the nonsignificant finding as inconclusive rather than proof of no disparity. Its structured recommendations and direct investment decision were appropriate for the Chief Quality Officer and Quality Improvement Committee, although terms such as odds ratios and confidence intervals may need plain-language explanation.
+
+The initial draft lacked the Harvard case because Claude did not have the case source, and the original author reported checking Sprague-related claims against the article. The team needed to verify all statistics, citations and proposed interventions. A potential inaccuracy identified during the later review was describing the analysis as underpowered without a formal power calculation; the revised text instead describes limited precision. Another risk is confusing the absence of statistical significance with equivalence or treating potential flags as confirmed errors. ChatGPT assisted with the later revisions at the team's request, checked the saved SAS output and verified the cited article, CRICO case and Community Guide recommendations against their published sources. The team should independently review the revised wording and verify the final SAS run before submission. The original Claude prompts and first draft are preserved in the accompanying transcript.
+
+## AI materials
+
+Original Claude conversation and first-draft appendix: Reports/Executive Recommendation AI Transcript.pdf. Later ChatGPT revision request and scope: Reports/AI_Revision_Note.md.

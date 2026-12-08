@@ -42,8 +42,8 @@ The analysis included only eight clinics, and the regression models did not acco
 - [HTML analysis notebook](Final_Project.html)
 - [SAS log](../Logs/Final_Project.log)
 - [Figure 1](SGPlot.png) and [Figure 2](SGPlot1.png)
-- [EHR validity assessment](../Reports/EHR%20Data%20Quality.pdf)
-- [Executive recommendation](../Reports/Executive%20Recommendation.pdf)
-- [AI evaluation](../Reports/AI%20Evaluation.pdf) and [AI transcript](../Reports/Executive%20Recommendation%20AI%20Transcript.pdf)
+- [EHR validity assessment](../Reports/EHR_Data_Validity.md)
+- [Executive recommendation](../Reports/Executive_Recommendation.md)
+- [AI evaluation](../Reports/AI_Evaluation.md) and [AI transcript](../Reports/Executive%20Recommendation%20AI%20Transcript.pdf)
 
-The submitted log records the original successful analysis. The SAS source and HTML were subsequently edited for documentation and portability without changing the statistical procedures or reported estimates; the revised SAS source still requires a fresh SAS run to verify its output.
+The submitted log records the original successful analysis. The SAS source and HTML were subsequently edited for documentation, portability and integration of Parts 3-5 without changing the statistical procedures or reported estimates. The revised SAS source requires a fresh run before final submission; upload the new HTML, log and the graph files named in the new HTML.
