@@ -23,7 +23,7 @@ Start with the [integrated SAS ODS HTML notebook](Output/Final_Project.html). Do
 - [AI-assisted revision note](Reports/AI_Revision_Note.md)
 - [Original report drafts (archive, not final)](Reports/Archive/)
 
-The saved analysis tables, graphs and log reflect the original successful SAS run. The revised SAS program includes the final narratives and portable graph paths; rerun it and upload the fresh log and HTML before submission.
+The final HTML report and SAS log reflect the successful December 8, 2026 rerun of the revised program. Both models converged and the statistical results match the original analysis. Keep the graph files referenced in the HTML in the Output folder; the two additional odds-ratio graph files (ORPlot.png and ORPlot1.png) must also be uploaded for the full report to display.
 
 # Data
 The data set contains 500 patients ranging from ages 40 to 74 across eight primary care clinics. The variables cover demographics, insurance, rural or urban residence, wellness visits, no-show history, screening status, outside imaging and health information exchange connectivity, follow-up, and a flag for potential EHR data quality issues. The data dictionary located in the data folder lists the definitions of these.

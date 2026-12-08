@@ -46,4 +46,4 @@ The analysis included only eight clinics, and the regression models did not acco
 - [Executive recommendation](../Reports/Executive_Recommendation.md)
 - [AI evaluation](../Reports/AI_Evaluation.md) and [AI transcript](../Reports/Executive%20Recommendation%20AI%20Transcript.pdf)
 
-The submitted log records the original successful analysis. The SAS source and HTML were subsequently edited for documentation, portability and integration of Parts 3-5 without changing the statistical procedures or reported estimates. The revised SAS source requires a fresh run before final submission; upload the new HTML, log and the graph files named in the new HTML.
+The revised SAS program ran successfully on December 8, 2026. The new log and HTML are included, with unchanged estimates and both models converged. The two original clinic graphs are retained; the new HTML also references ORPlot.png and ORPlot1.png, which still need to be uploaded.
