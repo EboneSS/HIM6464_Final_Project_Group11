@@ -37,7 +37,7 @@ Note: No_Show_History is stored as a numeric variable in the data set even thoug
 Generative AI was used to assist with drafting the executive recommendation. The prompt, output and evaluation of the AI response is located in the AI evaluation folder.
 
 # Team Contributions
-- Miralda Dorcelus: Research and EHR data validity, evidence summary, review of rural barriers and EHR case, discussion of missing or unreliable data
+- Miralda Dorcelus: Research and EHR data validity, evidence summary, review of rural barriers and EHR case, discussion of missing or unreliable data   section complete
 - Justin Irizzarry: SAS analysis and results, data preparation and summaries, tables and graphs
 - Ebone Smith: Recommendations and project assembly, interventions, informatics recommendations
 
