@@ -5,7 +5,7 @@
 Are potential EHR data quality issues more likely to occur among patients attending clinics that serve higher proportions of rural patients?
 
 ## Methods
-A cross-sectional analysis of 500 patient records across eight primary care clinics was conducted using SAS 9.4. Descriptive statistics and crude and adjusted logistic regression models were used. The adjusted model controlled for age, insurance type, and annual wellness visit completion.
+A cross-sectional analysis of 500 patient records across eight primary care clinics was conducted using SAS 9.4. Descriptive statistics and crude and adjusted logistic regression models were used. The adjusted model controlled for age, insurance type, and annual wellness visit completion. The outcome was the potential EHR data quality issue flag (Yes versus No). Clinic rural proportion was calculated from patient residence records and multiplied by 10 so that each model unit represents a 10-percentage-point increase. Both models used all 500 observations; statistical significance was assessed at the 0.05 level. Commercial insurance and completed annual wellness visits were the reference categories.
 
 ## Key Findings
 - Total patients: 500
@@ -25,14 +25,25 @@ A cross-sectional analysis of 500 patient records across eight primary care clin
 Odds ratios represent a 10-percentage-point increase in the proportion of rural patients served by a clinic.
 
 ## Conclusion
-Neither regression model demonstrated a statistically significant association between clinic rural patient proportion and potential EHR data quality issues. Therefore, there was insufficient evidence to reject the null hypothesis.
+Neither regression model demonstrated a statistically significant association between clinic rural patient proportion and potential EHR data quality issues. Therefore, there was insufficient evidence to reject the null hypothesis. Potential issues occurred in all eight clinics, with rates ranging from 6.58% to 15.15%. The findings support considering system-wide data validation, but do not establish equivalent data quality across clinics or exclude a meaningful association.
 
 ## Limitations
-The analysis included only eight clinics, and the regression models did not account for clustering of patients within clinics. Potential data quality issues also do not necessarily represent confirmed EHR errors.
+The analysis included only eight clinics, and the regression models did not account for clustering of patients within clinics. Potential data quality issues also do not necessarily represent confirmed EHR errors. The wide confidence intervals indicate limited precision. Clinic rural proportion is a clinic-level exposure and cannot establish an individual rural-residence effect. The cross-sectional design does not establish causation.
 
 ## Reproducing the Analysis
-1. Download Final_Project.sas and bc.sas7bdat.
-2. Open the SAS program in SAS Enterprise Guide.
-3. Update the LIBNAME and ODS paths.
-4. Run the entire program.
-5. Review the generated HTML report, graphs, and SAS log.
+1. Download the repository, keeping its folder structure intact.
+2. Open [Final_Project.sas](../SAS/Final_Project.sas) in SAS Enterprise Guide.
+3. Set the data_dir macro variable to the SAS-accessible folder containing bc.sas7bdat and output_dir to an existing output folder.
+4. Run the entire program and save the SAS log.
+5. Confirm both models converge, use 500 observations, and model Quality_Issue = Yes.
+6. Keep the generated HTML and graph PNG files together and verify the graphs display in a browser.
+
+## Submitted Outputs
+- [HTML analysis notebook](Final_Project.html)
+- [SAS log](../Logs/Final_Project.log)
+- [Figure 1](SGPlot.png) and [Figure 2](SGPlot1.png)
+- [EHR validity assessment](../Reports/EHR%20Data%20Quality.pdf)
+- [Executive recommendation](../Reports/Executive%20Recommendation.pdf)
+- [AI evaluation](../Reports/AI%20Evaluation.pdf) and [AI transcript](../Reports/Executive%20Recommendation%20AI%20Transcript.pdf)
+
+The submitted log records the original successful analysis. The SAS source and HTML were subsequently edited for documentation and portability without changing the statistical procedures or reported estimates; the revised SAS source still requires a fresh SAS run to verify its output.
