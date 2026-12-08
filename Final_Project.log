@@ -1,0 +1,573 @@
+1                                                          The SAS System                            21:30 Tuesday, December 8, 2026
+
+1          ;*';*";*/;quit;run;
+2          OPTIONS PAGENO=MIN;
+3          %LET _CLIENTTASKLABEL='Final_Project.sas';
+4          %LET _CLIENTPROCESSFLOWNAME='Standalone Not In Project';
+5          %LET _CLIENTPROJECTPATH='';
+6          %LET _CLIENTPROJECTPATHHOST='';
+7          %LET _CLIENTPROJECTNAME='';
+8          %LET _SASPROGRAMFILE='\\Client\C$\Him 6217\Final_Project.sas';
+9          %LET _SASPROGRAMFILEHOST='NET2777105';
+10         
+11         ODS _ALL_ CLOSE;
+12         OPTIONS DEV=SVG;
+13         GOPTIONS XPIXELS=0 YPIXELS=0;
+14         %macro HTML5AccessibleGraphSupported;
+15             %if %_SAS_VERCOMP_FV(9,4,4, 0,0,0) >= 0 %then ACCESSIBLE_GRAPH;
+16         %mend;
+17         FILENAME EGHTML TEMP;
+18         ODS HTML5(ID=EGHTML) FILE=EGHTML
+19             OPTIONS(BITMAP_MODE='INLINE')
+20             %HTML5AccessibleGraphSupported
+21             ENCODING='utf-8'
+22             STYLE=HtmlBlue
+23             NOGTITLE
+24             NOGFOOTNOTE
+25             GPATH=&sasworklocation
+26         ;
+NOTE: Writing HTML5(EGHTML) Body file: EGHTML
+27         
+28         /*************************************************************************/
+29         /* HIM 6464C Final Project                                               */
+30         /* Evidence-Based Quality Improvement Analytics Project                  */
+31         /*************************************************************************/
+32         
+33         /* Names: Justin Irizarry, Miralda Dorcelus, Ebone Smith */
+34         /* Group #: 11 */
+35         /* GitHub URL: https://github.com/EboneSS/HIM6464_Final_Project_Group11 */
+36         /* Research Question: Association between clinic rural patient proportion and potential EHR data quality issues */
+37         
+38         /*************************************************************************/
+39         /* LIBNAME STATEMENT                                                     */
+40         /*************************************************************************/
+41         
+42         /* Set these to existing folders accessible from your SAS session. */
+43         /* The data folder must contain bc.sas7bdat. */
+44         %let data_dir=\\Client\C$\Him 6217;
+45         %let output_dir=\\Client\C$\Him 6217;
+46         libname final "&data_dir";
+NOTE: Libref FINAL was successfully assigned as follows: 
+      Engine:        V9 
+      Physical Name: \\Client\C$\Him 6217
+47         
+48         /*************************************************************************/
+49         /* ODS HTML SETUP                                                        */
+50         /*************************************************************************/
+51         
+52         /* Relative image references allow the HTML and PNGs to travel together. */
+53         ods html path="&output_dir" (url=none)
+54             gpath="&output_dir" (url=none)
+2                                                          The SAS System                            21:30 Tuesday, December 8, 2026
+
+55             file="Final_Project.html"
+56             style=htmlblue;
+NOTE: Writing HTML Body file: Final_Project.html
+57         ods graphics on;
+58         
+59         ods escapechar='^';
+60         
+61         title;
+62         footnote;
+63         
+64         /*************************************************************************/
+65         /* PART 1: RESEARCH QUESTION                                             */
+66         /*************************************************************************/
+67         
+68         ods text = "^{style [fontweight=bold fontsize=14pt] HIM 6464C Final Project - Group 11}";
+69         ods text = "Justin Irizarry, Miralda Dorcelus, Ebone Smith";
+70         ods text = "^{style [fontweight=bold fontsize=14pt] Research Question}";
+71         
+72         ods text = "Are potential EHR data quality issues more likely to occur among patients attending clinics that serve higher
+72       !  proportions of rural patients?";
+73         
+74         ods text = "^{style [fontweight=bold] Null Hypothesis}";
+75         
+76         ods text = "There is no association between clinic rural patient proportion and potential EHR data quality issues.";
+77         
+78         ods text = "^{style [fontweight=bold] Alternative Hypothesis}";
+79         
+80         ods text = "Patients attending clinics serving higher proportions of rural patients have greater odds of potential EHR
+80       ! data quality issues.";
+81         
+82         ods text = "^{style [fontweight=bold fontsize=14pt] Methods}";
+83         
+84         ods text = "A cross-sectional analysis of 500 patient records across eight primary care clinics was conducted using SAS
+84       ! 9.4. The dependent variable was the presence of a potential EHR data quality issue. The primary predictor was the
+84       ! proportion of rural patients served by each clinic, scaled in 10-percentage-point increments. Descriptive statistics and
+84       ! crude and adjusted logistic regression models were used to evaluate the association. The adjusted model controlled for
+84       ! age, insurance type, and annual wellness visit completion. Statistical significance was evaluated at the 0.05 level.";
+85         
+86         /*************************************************************************/
+87         /* PART 2: ANALYSIS	                                                     */
+88         /*************************************************************************/
+89         
+90         /* Create formats */
+91         
+92         proc format;
+93             value yesno_fmt
+94             0 = "No"
+95             1 = "Yes" ;
+NOTE: Format YESNO_FMT has been output.
+96         
+97             value rural_fmt
+98             0 = "Urban"
+99             1 = "Rural";
+NOTE: Format RURAL_FMT has been output.
+100        run;
+
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.03 seconds
+3                                                          The SAS System                            21:30 Tuesday, December 8, 2026
+
+      cpu time            0.03 seconds
+      
+
+101        
+102        /* Recode variables for statistical analysis */
+103        
+104        data work.bc_analysis;
+105            set final.bc;
+106        
+107            if Rural_Urban = "Rural" then Rural_Flag = 1;
+108            else if Rural_Urban = "Urban" then Rural_Flag = 0;
+109            else Rural_Flag = .;
+110        
+111            if Potential_Data_Quality_Issue = "Yes" then Quality_Issue = 1;
+112            else if Potential_Data_Quality_Issue = "No" then Quality_Issue = 0;
+113            else Quality_Issue = .;
+114        
+115            label Rural_Flag = "Patient Rural Residence"
+116            Quality_Issue = "Potential EHR Data Quality Issue";
+117        
+118            format Rural_Flag rural_fmt.
+119            Quality_Issue yesno_fmt.;
+120        run;
+
+NOTE: There were 500 observations read from the data set FINAL.BC.
+NOTE: The data set WORK.BC_ANALYSIS has 500 observations and 24 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.28 seconds
+      cpu time            0.01 seconds
+      
+
+121        
+122        /* Calculate rural patient proportion for each clinic */
+123        
+124        proc sql;
+125            create table work.clinic_summary as
+126            select Clinic_ID,
+127            count(*) as Total_Patients,
+128            sum(Rural_Flag) as Rural_Patients,
+129            mean(Rural_Flag) as Rural_Proportion,
+130            sum(Quality_Issue) as Total_Quality_Issues,
+131            mean(Quality_Issue) as Quality_Issue_Rate
+132            from work.bc_analysis
+133            group by Clinic_ID;
+NOTE: Table WORK.CLINIC_SUMMARY created, with 8 rows and 6 columns.
+
+134        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.01 seconds
+      
+
+135        
+136        /* Merge clinic characteristics with patient records */
+137        
+138        proc sql;
+139            create table work.final_analysis as
+140            select a.*,
+4                                                          The SAS System                            21:30 Tuesday, December 8, 2026
+
+141            b.Rural_Proportion,
+142            b.Rural_Proportion * 10 as Rural_Per_10
+143            from work.bc_analysis as a
+144            left join work.clinic_summary as b
+145            on a.Clinic_ID = b.Clinic_ID;
+NOTE: Table WORK.FINAL_ANALYSIS created, with 500 rows and 26 columns.
+
+146        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.01 seconds
+      
+
+147        
+148        /*************************************************************************/
+149        /* TABLE 1: DESCRIPTIVE ANALYSIS                                          */
+150        /*************************************************************************/
+151        
+152        title1 "Table 1. Study Population Characteristics";
+153        
+154        proc freq data=work.final_analysis;
+155            tables Race_Ethnicity
+156            Insurance
+157            Rural_Urban
+158            Clinic_ID
+159            Annual_Wellness_Visit
+160            No_Show_History
+161            PCP_Assigned
+162            Up_To_Date_Screening
+163            Quality_Issue / missing;
+164        run;
+
+NOTE: There were 500 observations read from the data set WORK.FINAL_ANALYSIS.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.07 seconds
+      
+
+165        
+166        proc means data=work.final_analysis n mean std median min max;
+167            var Age;
+168        run;
+
+NOTE: There were 500 observations read from the data set WORK.FINAL_ANALYSIS.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.03 seconds
+      
+
+169        
+170        title;
+171        
+172        ods text = "^{style [fontweight=bold] Interpretation of Table 1}";
+173        
+174        ods text = "The study population consisted of 500 patients between the ages of 40 and 74, with a mean age of 57.85 years.
+174      !  Approximately 34% of patients resided in rural areas, while 66% resided in urban areas. Commercial insurance was the
+174      ! most common insurance type, representing 49.2% of patients. Overall, 76.4% of patients were up to date with breast cancer
+174      !  screening, and 11% had potential EHR data quality issues identified.";
+5                                                          The SAS System                            21:30 Tuesday, December 8, 2026
+
+175        /*************************************************************************/
+176        /* TABLE 2: CLINIC RURALITY AND DATA QUALITY                              */
+177        /*************************************************************************/
+178        
+179        title1 "Table 2. Rural Patient Proportion and Data Quality by Clinic";
+180        
+181        proc print data=work.clinic_summary noobs label;
+182            var Clinic_ID
+183            Total_Patients
+184            Rural_Patients
+185            Rural_Proportion
+186            Total_Quality_Issues
+187            Quality_Issue_Rate;
+188        
+189            format Rural_Proportion Quality_Issue_Rate percent8.2;
+190        
+191            label Clinic_ID = "Clinic"
+192            Total_Patients = "Total Patients"
+193            Rural_Patients = "Rural Patients"
+194            Rural_Proportion = "Rural Patient Percentage"
+195            Total_Quality_Issues = "Data Quality Issues"
+196            Quality_Issue_Rate = "Data Quality Issue Rate";
+197        run;
+
+NOTE: There were 8 observations read from the data set WORK.CLINIC_SUMMARY.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.06 seconds
+      
+
+198        
+199        /*************************************************************************/
+200        /* GRAPH 1                                                               */
+201        /*************************************************************************/
+202        
+203        title1 "Figure 1. Percentage of Rural Patients by Clinic";
+204        
+205        proc sgplot data=work.clinic_summary;
+206            vbar Clinic_ID / response=Rural_Proportion
+207            datalabel
+208            fillattrs=(color=CX4472C4);
+209        
+210            format Rural_Proportion percent8.1;
+211        
+212            xaxis label="Primary Care Clinic" ;
+213            yaxis label="Percentage of Rural Patients"
+214            min=0 max=0.5
+215            values=(0 to 0.5 by 0.1);
+216        run;
+
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           2.44 seconds
+      cpu time            0.28 seconds
+      
+NOTE: There were 8 observations read from the data set WORK.CLINIC_SUMMARY.
+
+217        
+218        /*************************************************************************/
+6                                                          The SAS System                            21:30 Tuesday, December 8, 2026
+
+219        /* GRAPH 2                                                               */
+220        /*************************************************************************/
+221        
+222        title1 "Figure 2. Potential EHR Data Quality Issues by Clinic";
+223        
+224        proc sgplot data=work.clinic_summary;
+225            vbar Clinic_ID / response=Quality_Issue_Rate
+226            datalabel
+227            fillattrs=(color=CXED7D31);
+228        
+229            format Quality_Issue_Rate percent8.1;
+230        
+231            xaxis label="Primary Care Clinic" ;
+232            yaxis label="Percentage of Patients with Data Quality Issues"
+233            min=0;
+234        run;
+
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.69 seconds
+      cpu time            0.14 seconds
+      
+NOTE: There were 8 observations read from the data set WORK.CLINIC_SUMMARY.
+
+235        
+236        title;
+237        
+238        ods text = "^{style [fontweight=bold] Interpretation of Clinic-Level Findings}";
+239        
+240        ods text = "The proportion of rural patients varied across the eight primary care clinics, ranging from 26.32% to 40.63%.
+240      !  Potential EHR data quality issue rates ranged from 6.58% to 15.15%. Clinic A served the highest proportion of rural
+240      ! patients but had a relatively low data quality issue rate of 7.81%. In contrast, Clinic F had the highest data quality
+240      ! issue rate of 15.15%, despite serving a lower proportion of rural patients. These descriptive findings suggest that
+240      ! clinic rurality alone may not explain differences in EHR data quality.";
+241        
+242        /*************************************************************************/
+243        /* CRUDE LOGISTIC REGRESSION                                             */
+244        /*************************************************************************/
+245        
+246        title1 "Crude Logistic Regression" ;
+247        
+248        proc logistic data=work.final_analysis;
+249            model Quality_Issue(event="Yes") =
+250            Rural_Per_10 / clodds=wald;
+251        run;
+
+NOTE: PROC LOGISTIC is modeling the probability that Quality_Issue='Yes'.
+NOTE: Convergence criterion (GCONV=1E-8) satisfied.
+NOTE: There were 500 observations read from the data set WORK.FINAL_ANALYSIS.
+NOTE: PROCEDURE LOGISTIC used (Total process time):
+      real time           0.90 seconds
+      cpu time            0.17 seconds
+      
+
+252        
+253        title;
+254        
+255        ods text = "^{style [fontweight=bold] Crude Logistic Regression Interpretation}";
+256        
+7                                                          The SAS System                            21:30 Tuesday, December 8, 2026
+
+257        ods text = "The crude logistic regression model produced an odds ratio of 1.058 with a 95% confidence interval of 0.630
+257      ! to 1.775 and a p-value of 0.8318. For every 10-percentage-point increase in the proportion of rural patients served by a
+257      ! clinic, the estimated odds of potential EHR data quality issues increased by 5.8%. However, this association was not
+257      ! statistically significant.";
+258        
+259        /*************************************************************************/
+260        /* ADJUSTED LOGISTIC REGRESSION                                          */
+261        /*************************************************************************/
+262        
+263        title1 "Adjusted Logistic Regression" ;
+264        
+265        proc logistic data=work.final_analysis;
+266        
+267            class Insurance(ref="Commercial" )
+268            Annual_Wellness_Visit(ref="Yes" )
+269            / param=ref;
+270        
+271            model Quality_Issue(event="Yes") =
+272            Rural_Per_10
+273            Age
+274            Insurance
+275            Annual_Wellness_Visit
+276            / clodds=wald;
+277        run;
+
+NOTE: PROC LOGISTIC is modeling the probability that Quality_Issue='Yes'.
+NOTE: Convergence criterion (GCONV=1E-8) satisfied.
+NOTE: There were 500 observations read from the data set WORK.FINAL_ANALYSIS.
+NOTE: PROCEDURE LOGISTIC used (Total process time):
+      real time           0.81 seconds
+      cpu time            0.23 seconds
+      
+
+278        
+279        title;
+280        
+281        ods text = "^{style [fontweight=bold] Adjusted Logistic Regression Interpretation}" ;
+282        
+283        ods text = "After adjusting for age, insurance type, and annual wellness visit completion, the odds ratio was 1.083 with
+283      ! a 95% confidence interval of 0.641 to 1.830 and a p-value of 0.7664. Although the estimated odds increased by 8.3% per
+283      ! 10-percentage-point increase in clinic rurality, the association remained not statistically significant. Adjustment for
+283      ! these patient characteristics did not substantially change the observed association.";
+284        
+285        ods text = "^{style [fontweight=bold] Overall Statistical Conclusion}";
+286        
+287        ods text = "Based on the crude and adjusted logistic regression results, there was insufficient evidence to reject the
+287      ! null hypothesis. The analysis did not identify a statistically significant relationship between clinic rural patient
+287      ! proportion and potential EHR data quality issues. However, the analysis included only eight clinics, and the regression
+287      ! models did not account for potential clustering of patients within clinics. These limitations should be considered when
+287      ! interpreting the findings. Both models used all 500 observations. Potential issues occurred in every clinic. These
+287      ! results do not establish equivalence between clinics or rule out a meaningful association; the confidence intervals are
+287      ! wide, and the clinic-level predictor should not be interpreted as an individual rural-residence effect.";
+288        
+289        /*************************************************************************/
+290        /* PARTS 3-5: GROUP REPORTS */
+291        ods text = "^{style [fontweight=bold fontsize=14pt] Part 3: EHR Data Validity Assessment}";
+292        ods text = "EHR data can support breast cancer quality improvement, but a documented event is not always the same as care
+292      !  actually received. In this dataset, Patient_ID, Age, Clinic_ID and recorded Annual_Wellness_Visit are likely to be
+8                                                          The SAS System                            21:30 Tuesday, December 8, 2026
+
+292      ! comparatively reliable because they are routinely captured in registration and encounter records, although this was not
+292      ! independently validated. Race_Ethnicity, Insurance and Rural_Urban can be missing, misclassified or outdated;
+292      ! Up_To_Date_Screening, Prior_Imaging_Available, Imaging_Record_Complete, EHR_Data_Validated and Follow_Up_Completed may
+292      ! depend on timely documentation and information exchange. HIE_Connected indicates potential access, not proof that an
+292      ! outside report was received. Important details absent from the data dictionary include actual mammogram dates and
+292      ! findings, BI-RADS assessment, dates and results of diagnostic workup or biopsy, reasons for delayed follow-up and travel
+292      ! distance. Missing external encounters and undocumented follow-up may incorrectly classify patients as overdue or lost to
+292      ! follow-up, producing information bias. If the extent of missingness differs across clinics or rural and urban
+292      ! populations, comparisons may be biased in either direction.";
+293        ods text = "Missing prior mammograms can underestimate recorded screening completion and prevent clinicians from
+293      ! comparing images, potentially increasing unnecessary callbacks, duplicate imaging, patient anxiety and costs. Conversely,
+293      !  callbacks or follow-up performed elsewhere may be absent from the EHR and therefore undercounted. Incomplete records or
+293      ! failed communication can also delay diagnostic evaluation and cause patient harm. In the assigned CRICO case (2025), a
+293      ! reporting automation defect left an abnormal mammogram in draft status and generated an incorrect normal-result
+293      ! notification; the subsequent stage II breast cancer diagnosis was delayed by 18 months. Sprague et al. (2021) also
+293      ! identify geographic access barriers across the rural breast cancer care continuum. In our analysis, 55 of 500 records
+293      ! (11.0%) were flagged for potential quality concerns, not confirmed errors. The adjusted odds ratio of 1.083 (95% CI
+293      ! 0.641-1.830, p = 0.7664) did not establish an association with clinic rurality; differential documentation, the small
+293      ! number of clinics and unmodeled within-clinic clustering limit interpretation. The findings are useful for prioritizing
+293      ! validation, but should not be treated as proof of equivalent data quality or used alone to allocate resources. Auditing
+293      ! records against source imaging and follow-up documentation would improve confidence in the reported measures.";
+294        ods text = "^{style [fontweight=bold fontsize=14pt] References}";
+295        ods text = "Sprague BL, Ahern TP, Herschorn SD, Sowden M, Weaver DL, Wood ME. Identifying key barriers to effective
+295      ! breast cancer control in rural settings. Prev Med. 2021;152(Pt 2):106741. https://doi.org/10.1016/j.ypmed.2021.106741";
+296        ods text = "CRICO. Delayed Breast Cancer Diagnosis due to Automated EHR Report Error. 2025.
+296      ! https://rmfcd2-prod.rmf.harvard.edu/Risk-Prevention-and-Education/Case-Study-Catalog-Page/Case-Study/2025/Delayed-Breast-
+296      ! Cancer-Diagnosis-due-to-Automated-EHR-Report-Error";
+297        
+298        ods text = "^{style [fontweight=bold fontsize=14pt] Part 4: Executive Recommendation}";
+299        ods text = "To: Chief Quality Officer and Quality Improvement Committee";
+300        ods text = "From: Group 11, Health Informatics Consulting Team";
+301        ods text = "^{style [fontweight=bold fontsize=14pt] 1. Summary of findings}";
+302        ods text = "Breast cancer screening performance is below organizational targets and varies across patients and clinics.
+302      ! Our team was engaged to investigate whether limitations in EHR data may distort quality measurement, particularly in
+302      ! clinics serving rural populations, and to recommend a course of action. Sprague et al. (2021) describe rural barriers
+302      ! across the breast cancer care continuum, particularly travel distance for diagnostic and treatment services. The assigned
+302      !  CRICO case (2025) illustrates a separate safety concern: an abnormal mammogram remained unfinalized while an erroneous
+302      ! normal-result notification was sent, delaying a stage II cancer diagnosis by 18 months.";
+303        ods text = "Research question: Are potential EHR data quality issues more likely to occur among patients attending
+303      ! clinics that serve higher proportions of rural patients?";
+304        ods text = "Of 500 patient records from eight clinics, 382 (76.4%) were documented as up to date with breast cancer
+304      ! screening and 55 (11.0%) had potential data quality concerns. Clinic-level issue rates ranged from 6.58% to 15.15%. For
+304      ! each 10-percentage-point increase in clinic rural patient proportion, the crude odds ratio was 1.058 (95% CI 0.630-1.775;
+304      !  p = 0.8318) and the adjusted odds ratio was 1.083 (95% CI 0.641-1.830; p = 0.7664), controlling for age, insurance and
+304      ! annual wellness visit completion. Neither model was statistically significant. Potential issues occurred in every
+304      ! clinic.";
+305        ods text = "These results do not establish equivalent data quality. The EHR captures documented rather than all actual
+305      ! care, and missing outside imaging or follow-up can misclassify screening status. Only eight clinics were studied,
+305      ! confidence intervals are wide, and the models did not account for patient clustering within clinics. The clinic-level
+305      ! predictor does not establish individual rural-residence effects. Screening rates should therefore be interpreted as
+305      ! recorded performance until validated.";
+306        ods text = "^{style [fontweight=bold fontsize=14pt] 2. Recommended interventions}";
+307        ods text = "^{style [fontweight=bold] Intervention 1: Clinic EHR data quality audit and validation}";
+308        ods text = "Evidence: Our analysis identified 55 potentially affected records across all eight clinics, and the CRICO
+308      ! case demonstrates the consequences of unreliable reporting. Review a stratified sample of records against source
+308      ! documents, including outside imaging reports and documented follow-up. Expected benefit: a more accurate estimate of
+308      ! documentation gaps and better targeting of quality improvement resources.";
+309        ods text = "^{style [fontweight=bold] Intervention 2: Patient reminders and provider screening prompts}";
+9                                                          The SAS System                            21:30 Tuesday, December 8, 2026
+
+310        ods text = "Evidence: The Community Preventive Services Task Force recommends both patient reminders and provider
+310      ! reminder systems to improve mammography screening. Use text, portal, mail or phone outreach and point-of-care reminders
+310      ! after reconciling outside screening records. Expected benefit: improved completion of indicated screening and fewer
+310      ! unnecessary reminders.";
+311        ods text = "^{style [fontweight=bold] Intervention 3: Closed-loop abnormal imaging follow-up}";
+312        ods text = "Evidence: The CRICO case demonstrates the risk of incomplete result communication, while Sprague et al.
+312      ! identify barriers to rural diagnostic care. Assign a responsible clinician, track recommended imaging or biopsy to
+312      ! completion, escalate overdue actions, and prevent unfinalized results from triggering normal-result letters. Expected
+312      ! benefit: fewer missed abnormal findings, more timely diagnostic follow-up and reduced avoidable harm.";
+313        ods text = "^{style [fontweight=bold fontsize=14pt] 3. Data infrastructure recommendations}";
+314        ods text = "First, build structured tracking for callbacks, recommended procedures and follow-up completion, with
+314      ! ownership and escalation deadlines. Second, strengthen electronic exchange with outside imaging facilities and the HIE;
+314      ! reconcile received results to the patient record. Third, standardize quality-measure definitions and automated
+314      ! completeness checks, including periodic source-record audits. Fourth, test EHR templates, defaults and notification rules
+314      !  before changes go live and monitor them afterward. These improvements should be implemented across clinics rather than
+314      ! only at rural sites.";
+315        ods text = "^{style [fontweight=bold fontsize=14pt] 4. Measuring success}";
+316        ods text = "^{style [fontweight=bold] Screening completion rate}";
+317        ods text = "Measure: patients recorded as up to date divided by eligible patients, with verified external screenings
+317      ! included. Baseline: 76.4% recorded in this dataset. Why it matters: tracks screening access and outreach effectiveness.
+317      ! Desired direction: increase.";
+318        ods text = "^{style [fontweight=bold] Abnormal imaging follow-up completion rate}";
+319        ods text = "Measure: patients completing recommended follow-up within the defined clinical interval divided by patients
+319      ! requiring follow-up. Establish a validated baseline. Why it matters: measures closed-loop result management and safety.
+319      ! Desired direction: increase.";
+320        ods text = "^{style [fontweight=bold] Potential data quality issue rate}";
+321        ods text = "Measure: records flagged for potential issues divided by assessed records using a consistent definition.
+321      ! Baseline: 11.0% flagged. Why it matters: monitors documentation reliability. Desired direction: decrease after validation
+321      ! ; improved detection may temporarily increase flags.";
+322        ods text = "Monitor all three measures over the next year, overall and by clinic; stratify by rural and urban residence
+322      ! when appropriate, with clear denominators and attention to small groups.";
+323        ods text = "^{style [fontweight=bold fontsize=14pt] 5. Final recommendation}";
+324        ods text = "Yes. Leadership should invest in EHR data validation, interoperable imaging exchange and closed-loop
+324      ! follow-up, beginning with an audit across the health system. Pair those efforts with evidence-based reminders and explore
+324      !  mobile outreach for patients facing documented travel barriers. Our findings do not justify restricting data quality
+324      ! work to rural clinics, nor do they rule out rural disparities. Establish validated baselines, assign a cross-functional
+324      ! workgroup and review progress quarterly before scaling investments.";
+325        ods text = "^{style [fontweight=bold fontsize=14pt] References}";
+326        ods text = "Sprague BL, Ahern TP, Herschorn SD, Sowden M, Weaver DL, Wood ME. Identifying key barriers to effective
+326      ! breast cancer control in rural settings. Prev Med. 2021;152(Pt 2):106741. https://doi.org/10.1016/j.ypmed.2021.106741";
+327        ods text = "CRICO. Delayed Breast Cancer Diagnosis due to Automated EHR Report Error. 2025.
+327      ! https://rmfcd2-prod.rmf.harvard.edu/Risk-Prevention-and-Education/Case-Study-Catalog-Page/Case-Study/2025/Delayed-Breast-
+327      ! Cancer-Diagnosis-due-to-Automated-EHR-Report-Error";
+328        ods text = "Community Preventive Services Task Force. Breast Cancer Screening: Client Reminders. The Community Guide.
+328      ! https://thecommunityguide.cdc.gov/findings/cancer-screening-client-reminders-breast-cancer.html";
+329        ods text = "Community Preventive Services Task Force. Breast Cancer Screening: Provider Reminders. The Community Guide.
+329      ! https://thecommunityguide.cdc.gov/findings/cancer-screening-provider-reminder-and-recall-systems-breast-cancer.html";
+330        
+331        ods text = "^{style [fontweight=bold fontsize=14pt] Part 5: AI Evaluation}";
+332        ods text = "The original recommendation author selected Claude over ChatGPT and Microsoft Copilot because its outputs
+332      ! were detailed, concise and organized for a leadership audience. The author supplied an outline, SAS output, assignment
+332      ! guidelines, a case study summary and iterative revisions. Claude organized the material into a memo, extracted the
+332      ! regression results accurately and treated the nonsignificant finding as inconclusive rather than proof of no disparity.
+332      ! Its structured recommendations and direct investment decision were appropriate for the Chief Quality Officer and Quality
+332      ! Improvement Committee, although terms such as odds ratios and confidence intervals may need plain-language explanation.";
+333        ods text = "The initial draft lacked the Harvard case because Claude did not have the case source, and the original
+333      ! author reported checking Sprague-related claims against the article. The team needed to verify all statistics, citations
+333      ! and proposed interventions. A potential inaccuracy identified during the later review was describing the analysis as
+10                                                         The SAS System                            21:30 Tuesday, December 8, 2026
+
+333      ! underpowered without a formal power calculation; the revised text instead describes limited precision. Another risk is
+333      ! confusing the absence of statistical significance with equivalence or treating potential flags as confirmed errors.
+333      ! ChatGPT assisted with the later revisions at the team's request, checked the saved SAS output and verified the cited
+333      ! article, CRICO case and Community Guide recommendations against their published sources. The team should independently
+333      ! review the revised wording and verify the final SAS run before submission. The original Claude prompts and first draft
+333      ! are preserved in the accompanying transcript.";
+334        ods text = "^{style [fontweight=bold fontsize=14pt] AI materials}";
+335        ods text = "Original Claude conversation and first-draft appendix: Reports/Executive Recommendation AI Transcript.pdf.
+335      ! Later ChatGPT revision request and scope: Reports/AI_Revision_Note.md.";
+336        
+337        /*************************************************************************/
+338        /* CLOSE ODS                                                            */
+339        /*************************************************************************/
+340        
+341        ods html close;
+342        
+343        
+344        %LET _CLIENTTASKLABEL=;
+345        %LET _CLIENTPROCESSFLOWNAME=;
+346        %LET _CLIENTPROJECTPATH=;
+347        %LET _CLIENTPROJECTPATHHOST=;
+348        %LET _CLIENTPROJECTNAME=;
+349        %LET _SASPROGRAMFILE=;
+350        %LET _SASPROGRAMFILEHOST=;
+351        
+352        ;*';*";*/;quit;run;
+353        ODS _ALL_ CLOSE;
+354        
+355        
+356        QUIT; RUN;
+357        
