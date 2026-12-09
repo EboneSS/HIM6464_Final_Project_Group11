@@ -3,7 +3,7 @@
   Team: Group 11: Miralda Dorcelus, Justin Irizarry, Ebone Smith
 
 # Project Overview
-Our team, Group 11, acted as a health informatics consulting group for a regional healthcare system that serves urban and rural patients through eight primary care clinics. Leadership identified breast cancer screening as a priority because performance is below organizational targets and varies across patient populations. Another concern is the reliability of EHR quality measures. A Harvard case study describes an automated EHR reporting error that contributed to a delayed breast cancer diagnosis. This project examines whether potential EHR data quality issues differ by clinic rurality and gives practical recommendations to the Chief Quality Auditor and Quality Improvement Committee.
+Our team, Group 11, acted as a health informatics consulting group for a regional healthcare system that serves urban and rural patients through eight primary care clinics. Leadership identified breast cancer screening as a priority because performance is below organizational targets and varies across patient populations. Another concern is the reliability of EHR quality measures. A Harvard case study describes an automated EHR reporting error that contributed to a delayed breast cancer diagnosis. This project examines whether potential EHR data quality issues differ by clinic rurality and gives practical recommendations to the Chief Quality Officer and Quality Improvement Committee.
 
 # Research Question
 Are potential EHR data quality issues more likely to occur among patients attending clinics that serve higher proportions of rural patients?
@@ -16,6 +16,8 @@ Start with the [SAS ODS HTML analysis notebook](Output/Final_Project.html). Down
 - [SAS program](SAS/Final_Project.sas)
 - [SAS log (December 8 run)](Logs/Final_Project.log)
 - [Analysis summary and reproduction steps](Output/SAS_Analysis_Summary.md)
+- [Clinic-level graph 1](Output/SGPlot.png) and [clinic-level graph 2](Output/SGPlot1.png)
+- [Crude odds ratio plot](Output/ORPlot.png) and [adjusted odds ratio plot](Output/ORPlot1.png)
 - [Part 3: EHR data validity](Reports/EHR%20Data%20Quality.pdf)
 - [Part 4: Executive recommendation](Reports/Executive%20Recommendation.pdf)
 - [Part 5: AI evaluation](Reports/AI%20Evaluation.pdf)
@@ -41,7 +43,7 @@ Note: No_Show_History is stored as a numeric variable in the data set even thoug
 - The regression models did not account for potential clustering of patients within clinics.
 
 # Use of Generative AI
-Generative AI was used to assist with drafting the executive recommendation. The prompt, output and evaluation of the AI response is located in the Reports folder. Later ChatGPT edits to the team reports were reverted on December 9; the original team files are restored and prior revisions remain in Git history.
+Generative AI was used to assist with drafting the executive recommendation. The prompt, output, and evaluation of the AI response are located in the Reports folder. Later ChatGPT edits to the team reports were reverted on December 9; the original team files are restored and prior revisions remain in Git history.
 
 # Team Contributions
 - Miralda Dorcelus: Research and EHR data validity, evidence summary, review of rural barriers and EHR case, discussion of missing or unreliable data
