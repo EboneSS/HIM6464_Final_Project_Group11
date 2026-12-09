@@ -42,8 +42,8 @@ The analysis included only eight clinics, and the regression models did not acco
 - [HTML analysis notebook](Final_Project.html)
 - [SAS log](../Logs/Final_Project.log)
 - [Figure 1](SGPlot.png) and [Figure 2](SGPlot1.png)
-- [EHR validity assessment](../Reports/EHR_Data_Validity.md)
-- [Executive recommendation](../Reports/Executive_Recommendation.md)
-- [AI evaluation](../Reports/AI_Evaluation.md) and [AI transcript](../Reports/Executive%20Recommendation%20AI%20Transcript.pdf)
+- [EHR validity assessment](../Reports/EHR%20Data%20Quality.pdf)
+- [Executive recommendation](../Reports/Executive%20Recommendation.pdf)
+- [AI evaluation](../Reports/AI%20Evaluation.pdf) and [AI transcript](../Reports/Executive%20Recommendation%20AI%20Transcript.pdf)
 
-The revised SAS program ran successfully on December 8, 2026. The new log and HTML are included, with unchanged estimates and both models converged. The two original clinic graphs are retained; the new HTML also references ORPlot.png and ORPlot1.png, which still need to be uploaded.
+The December 8 SAS run converged with unchanged estimates; all four graph files are retained. On December 9, the added report narratives were removed from the SAS program and HTML in favor of the original team reports. The log remains an unmodified record of the December 8 run. Rerun the restored SAS program for a matching new log and HTML before final submission.
