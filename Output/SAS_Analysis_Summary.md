@@ -42,6 +42,7 @@ The analysis included only eight clinics, and the regression models did not acco
 - [HTML analysis notebook](Final_Project.html)
 - [SAS log](../Logs/Final_Project.log)
 - [Figure 1](SGPlot.png) and [Figure 2](SGPlot1.png)
+- [Crude odds ratio plot](ORPlot.png) and [adjusted odds ratio plot](ORPlot1.png)
 - [EHR validity assessment](../Reports/EHR%20Data%20Quality.pdf)
 - [Executive recommendation](../Reports/Executive%20Recommendation.pdf)
 - [AI evaluation](../Reports/AI%20Evaluation.pdf) and [AI transcript](../Reports/Executive%20Recommendation%20AI%20Transcript.pdf)
